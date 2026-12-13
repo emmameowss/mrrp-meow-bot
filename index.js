@@ -59,6 +59,7 @@ app.event("member_joined_channel", async ({ event, client, context, logger }) =>
 const CAT_NOISE = /\b(m+e+o+w+|m+e+w+|m+i+a+o*u*w*|m+r+o+w+|m+r{2,}p*|m+r+p+|n+y+a+n*|p+u+r{2,}|p+r{2,})\b/i;
 
 app.message(CAT_NOISE, async ({ message, client, logger }) => {
+  if (!CHANNEL_IDS.has(message.channel)) return;
   if (message.subtype || message.bot_id) return;
 
   try {
@@ -83,6 +84,7 @@ const groupPingThreads = new Map();
 const warned = new Set();
 
 app.message(async ({ message, client, logger }) => {
+  if (!CHANNEL_IDS.has(message.channel)) return;
   if (message.subtype || message.bot_id) return;
   const text = message.text ?? "";
   const isReply = message.thread_ts && message.thread_ts !== message.ts;
