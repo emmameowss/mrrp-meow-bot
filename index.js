@@ -46,7 +46,9 @@ app.event("member_joined_channel", async ({ event, client, context, logger }) =>
   try {
     await client.chat.postMessage({
       channel: event.channel,
-      text: `hi <@${event.user}>! :neocat_comfy_happy: (they just joined)`,
+      text: event.inviter
+        ? `hi <@${event.user}>! :neocat_comfy_happy: (someone invited them)`
+        : `hi <@${event.user}>! :neocat_comfy_happy: (they just joined)`,
     });
   } catch (err) {
     logger.error(`failed to welcome ${event.user}:`, err.data ?? err);
