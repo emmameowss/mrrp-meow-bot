@@ -13,6 +13,7 @@
     "scopes": {
       "bot": [
         "channels:read",
+        "chat:write",
         "groups:read",
         "usergroups:read",
         "usergroups:write",

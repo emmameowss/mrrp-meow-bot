@@ -35,12 +35,22 @@ async function addToGroup(client, userId, logger) {
   logger.info(`added ${userId} to ${USERGROUP_ID}`);
 }
 
-app.event("member_joined_channel", async ({ event, client, logger }) => {
+app.event("member_joined_channel", async ({ event, client, context, logger }) => {
   if (!CHANNEL_IDS.has(event.channel)) return;
+  if (event.user === context.botUserId) return;
 
   queue = queue
     .then(() => addToGroup(client, event.user, logger))
     .catch((err) => logger.error(`failed to add ${event.user}:`, err.data ?? err));
+
+  try {
+    await client.chat.postMessage({
+      channel: event.channel,
+      text: `hi <@${event.user}>! :neocat_comfy_happy: (they just joined)`,
+    });
+  } catch (err) {
+    logger.error(`failed to welcome ${event.user}:`, err.data ?? err);
+  }
 });
 
 await app.start();
