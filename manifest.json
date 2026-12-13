@@ -4,21 +4,35 @@
     "description": "emma's channel bot"
   },
   "features": {
+    "app_home": {
+      "messages_tab_enabled": true,
+      "messages_tab_read_only_enabled": true
+    },
     "bot_user": {
       "display_name": "mrrp meow bot",
       "always_online": false
-    }
+    },
+    "slash_commands": [
+      {
+        "command": "/mrrp-join",
+        "description": "Ask to join emma's channel",
+        "should_escape": false
+      }
+    ]
   },
   "oauth_config": {
     "scopes": {
       "bot": [
         "channels:history",
+        "channels:manage",
         "channels:read",
         "chat:write",
+        "commands",
         "groups:history",
         "groups:read",
-        "usergroups:read",
+        "groups:write",
         "reactions:write",
+        "usergroups:read",
         "usergroups:write",
         "users:read"
       ]
@@ -29,7 +43,7 @@
       "bot_events": ["member_joined_channel", "message.channels", "message.groups"]
     },
     "interactivity": {
-      "is_enabled": false
+      "is_enabled": true
     },
     "org_deploy_enabled": false,
     "socket_mode_enabled": true,
