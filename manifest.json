@@ -15,7 +15,8 @@
         "channels:read",
         "groups:read",
         "usergroups:read",
-        "usergroups:write"
+        "usergroups:write",
+        "users:read"
       ]
     }
   },
