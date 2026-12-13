@@ -1,0 +1,33 @@
+{
+  "display_information": {
+    "name": "mrrp meow bot",
+    "description": "emma's channel bot"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "mrrp meow bot",
+      "always_online": false
+    }
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "channels:read",
+        "groups:read",
+        "usergroups:read",
+        "usergroups:write"
+      ]
+    }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "bot_events": ["member_joined_channel"]
+    },
+    "interactivity": {
+      "is_enabled": false
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": true,
+    "token_rotation_enabled": false
+  }
+}
