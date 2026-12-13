@@ -74,5 +74,59 @@ app.message(CAT_NOISE, async ({ message, client, logger }) => {
   }
 });
 
+const GROUP_MENTION = /<!subteam\^[A-Z0-9]+/;
+const THREAD_EMOJI = /:thread:|🧵/;
+
+// Thread parent ts -> whether it pinged a group, so each thread is only looked up once.
+const groupPingThreads = new Map();
+// `${thread_ts}:${user}` pairs already warned, so people only hear it once per thread.
+const warned = new Set();
+
+app.message(async ({ message, client, logger }) => {
+  if (message.subtype || message.bot_id) return;
+  const text = message.text ?? "";
+  const isReply = message.thread_ts && message.thread_ts !== message.ts;
+
+  try {
+    if (!isReply) {
+      if (!GROUP_MENTION.test(text)) return;
+      groupPingThreads.set(message.ts, true);
+
+      // Give people somewhere to reply that doesn't notify the whole group again.
+      if (THREAD_EMOJI.test(text)) {
+        await client.chat.postMessage({
+          channel: message.channel,
+          text: ":thread: thread here so the ping group doesn't get pinged again!",
+        });
+      }
+      return;
+    }
+
+    let pinged = groupPingThreads.get(message.thread_ts);
+    if (pinged === undefined) {
+      const { messages = [] } = await client.conversations.replies({
+        channel: message.channel,
+        ts: message.thread_ts,
+        limit: 1,
+      });
+      pinged = GROUP_MENTION.test(messages[0]?.text ?? "");
+      groupPingThreads.set(message.thread_ts, pinged);
+    }
+
+    const key = `${message.thread_ts}:${message.user}`;
+    if (!pinged || warned.has(key)) return;
+    warned.add(key);
+
+    await client.chat.postEphemeral({
+      channel: message.channel,
+      user: message.user,
+      thread_ts: message.thread_ts,
+      text: "psst, the message above pinged a ping group, so replies in this thread notify everyone in it. maybe reply in the channel instead :neocat_pat:",
+    });
+  } catch (err) {
+    logger.error(`failed to handle group ping in ${message.ts}:`, err.data ?? err);
+  }
+});
+
 await app.start();
 console.log(`watching ${[...CHANNEL_IDS].join(", ")}, adding joiners to ${USERGROUP_ID}`);
