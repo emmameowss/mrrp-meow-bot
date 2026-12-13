@@ -55,5 +55,24 @@ app.event("member_joined_channel", async ({ event, client, context, logger }) =>
   }
 });
 
+// Stretched spellings count too: meeeow, mrrrrp, nyaaa, purrrr.
+const CAT_NOISE = /\b(m+e+o+w+|m+e+w+|m+i+a+o*u*w*|m+r+o+w+|m+r{2,}p*|m+r+p+|n+y+a+n*|p+u+r{2,}|p+r{2,})\b/i;
+
+app.message(CAT_NOISE, async ({ message, client, logger }) => {
+  if (message.subtype || message.bot_id) return;
+
+  try {
+    await client.reactions.add({
+      channel: message.channel,
+      timestamp: message.ts,
+      name: "neocat_pat",
+    });
+  } catch (err) {
+    if (err.data?.error !== "already_reacted") {
+      logger.error(`failed to react to ${message.ts}:`, err.data ?? err);
+    }
+  }
+});
+
 await app.start();
 console.log(`watching ${[...CHANNEL_IDS].join(", ")}, adding joiners to ${USERGROUP_ID}`);

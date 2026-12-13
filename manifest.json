@@ -12,10 +12,13 @@
   "oauth_config": {
     "scopes": {
       "bot": [
+        "channels:history",
         "channels:read",
         "chat:write",
+        "groups:history",
         "groups:read",
         "usergroups:read",
+        "reactions:write",
         "usergroups:write",
         "users:read"
       ]
@@ -23,7 +26,7 @@
   },
   "settings": {
     "event_subscriptions": {
-      "bot_events": ["member_joined_channel"]
+      "bot_events": ["member_joined_channel", "message.channels", "message.groups"]
     },
     "interactivity": {
       "is_enabled": false
