@@ -84,7 +84,6 @@ app.message(CAT_NOISE, async ({ message, client, logger }) => {
 });
 
 const GROUP_MENTION = /<!subteam\^[A-Z0-9]+/;
-const THREAD_EMOJI = /:thread:|🧵/;
 
 // Thread parent ts -> whether it pinged a group, so each thread is only looked up once.
 const groupPingThreads = new Map();
@@ -103,7 +102,7 @@ app.message(async ({ message, client, logger }) => {
       groupPingThreads.set(message.ts, true);
 
       // Give people somewhere to reply that doesn't notify the whole group again.
-      if (THREAD_EMOJI.test(text)) {
+      if (text.includes(`<!subteam^${USERGROUP_ID}`)) {
         await client.chat.postMessage({
           channel: message.channel,
           text: ":thread:",
