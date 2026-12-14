@@ -64,9 +64,11 @@ const isUserMessage = (message) => USER_SUBTYPES.has(message.subtype) && !messag
 // Stretched spellings count too: meeeow, mrrrrp, nyaaa, purrrr.
 const CAT_NOISE = /\b(m+e+o+w+|m+e+w+|m+i+a+o*u*w*|m+r+o+w+|m+r{2,}p*|m+r+p+|n+y+a+n*|p+u+r{2,}|p+r{2,})\b/i;
 
-app.message(CAT_NOISE, async ({ message, client, logger }) => {
+app.message(async ({ message, client, logger }) => {
   if (!CHANNEL_IDS.has(message.channel)) return;
   if (!isUserMessage(message)) return;
+  // Ignore mentions and links, e.g. the @mrrp-meowers handle in a group ping.
+  if (!CAT_NOISE.test((message.text ?? "").replace(/<[^>]*>/g, ""))) return;
   // Don't pat the owner's own pings to the group.
   if (message.user === OWNER_ID && message.text?.includes(`<!subteam^${USERGROUP_ID}`)) return;
 
