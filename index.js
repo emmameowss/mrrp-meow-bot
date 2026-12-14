@@ -56,12 +56,17 @@ app.event("member_joined_channel", async ({ event, client, context, logger }) =>
   }
 });
 
+// Files and "also send to channel" replies arrive with a subtype but are still
+// normal messages; other subtypes (edits, deletes, joins) aren't.
+const USER_SUBTYPES = new Set([undefined, "file_share", "thread_broadcast"]);
+const isUserMessage = (message) => USER_SUBTYPES.has(message.subtype) && !message.bot_id;
+
 // Stretched spellings count too: meeeow, mrrrrp, nyaaa, purrrr.
 const CAT_NOISE = /\b(m+e+o+w+|m+e+w+|m+i+a+o*u*w*|m+r+o+w+|m+r{2,}p*|m+r+p+|n+y+a+n*|p+u+r{2,}|p+r{2,})\b/i;
 
 app.message(CAT_NOISE, async ({ message, client, logger }) => {
   if (!CHANNEL_IDS.has(message.channel)) return;
-  if (message.subtype || message.bot_id) return;
+  if (!isUserMessage(message)) return;
   // Don't pat the owner's own pings to the group.
   if (message.user === OWNER_ID && message.text?.includes(`<!subteam^${USERGROUP_ID}`)) return;
 
@@ -88,7 +93,7 @@ const warned = new Set();
 
 app.message(async ({ message, client, logger }) => {
   if (!CHANNEL_IDS.has(message.channel)) return;
-  if (message.subtype || message.bot_id) return;
+  if (!isUserMessage(message)) return;
   const text = message.text ?? "";
   const isReply = message.thread_ts && message.thread_ts !== message.ts;
 
