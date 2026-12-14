@@ -7,6 +7,7 @@ const CHANNEL_IDS = new Set(
   (process.env.CHANNEL_IDS ?? "C0CS9TV16P6,C0BB99JEVKP").split(",").map((id) => id.trim()),
 );
 const USERGROUP_ID = process.env.USERGROUP_ID ?? "S0CS8JSBPTK";
+const OWNER_ID = process.env.OWNER_ID;
 
 const app = new App({
   token: process.env.SLACK_BOT_TOKEN,
@@ -61,6 +62,8 @@ const CAT_NOISE = /\b(m+e+o+w+|m+e+w+|m+i+a+o*u*w*|m+r+o+w+|m+r{2,}p*|m+r+p+|n+y
 app.message(CAT_NOISE, async ({ message, client, logger }) => {
   if (!CHANNEL_IDS.has(message.channel)) return;
   if (message.subtype || message.bot_id) return;
+  // Don't pat the owner's own pings to the group.
+  if (message.user === OWNER_ID && message.text?.includes(`<!subteam^${USERGROUP_ID}`)) return;
 
   try {
     await client.reactions.add({
@@ -131,7 +134,6 @@ app.message(async ({ message, client, logger }) => {
 });
 
 const JOIN_CHANNEL_ID = process.env.JOIN_CHANNEL_ID ?? "C0CS9TV16P6";
-const OWNER_ID = process.env.OWNER_ID;
 
 async function isMember(client, channel, userId) {
   for await (const page of client.paginate("conversations.members", { channel, limit: 200 })) {
